@@ -24,12 +24,15 @@ import (
 // cap and the circuit breaker below.
 
 const (
-	// While measuring how long CeX really takes when it is slow (#21): the
-	// most webye can wait and still send the page, 5 s under the server's
-	// 30 s write timeout. CeX's service worker gives up on the network
-	// after 3 s only to fall back to its cache; with nothing cached the
-	// browser keeps waiting, so 3 s was sooner than the website itself.
-	tiempoMaximo = 25 * time.Second
+	// How long webye waits for CeX, measured over 9 days (#21): of 1,368
+	// requests the slowest was 2.8 s (wss2), with only 2 over 1 s, and
+	// Algolia and the images never passed 0.4 s. 10 s is over three times
+	// the slowest, and some pages make two requests in a row (a product
+	// line and its categories, a product and its stores), which still fit
+	// in 20 s, under the server's 30 s write timeout. CeX's service worker
+	// gives up on the network after 3 s only to fall back to its cache;
+	// with nothing cached the browser keeps waiting, so 3 s was too soon.
+	tiempoMaximo = 10 * time.Second
 
 	// No more parallel requests per upstream than a browser opens per host
 	// over HTTP/1.1.
